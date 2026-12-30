@@ -1,0 +1,104 @@
+---
+import 'remark-github-blockquote-alert/alert.css';
+import '../styles/global.css';
+import { SITE, UI_TEXT } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  bodyClass?: string;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = SITE.description,
+  image,
+  bodyClass = '',
+  ogType = 'website',
+} = Astro.props;
+
+const pageTitle = title ? `${title} - ${SITE.title}` : SITE.title;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
+const ogImageUrl = image ? new URL(image, Astro.site ?? SITE.url).href : undefined;
+const isArchive = Astro.url.pathname.startsWith('/archive');
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="supported-color-schemes" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)" />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" href="/feed.xml" type="application/rss+xml" title={SITE.title} />
+    <link rel="alternate" href="/feed.json" type="application/feed+json" title={SITE.title} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content={SITE.locale} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = stored || preferred;
+      })();
+    </script>
+  </head>
+  <body>
+    <nav class="navbar" aria-label="Primary">
+      <a href="/" class="navbar-home">
+        <strong>{SITE.title}</strong>
+      </a>
+
+      <ul class="navbar-links">
+        <li>
+          <a href="/archive/" aria-current={isArchive ? 'page' : undefined}>
+            {UI_TEXT.archiveTitle}
+          </a>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+          >
+            <span aria-hidden="true">◐</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <main class={bodyClass}>
+      <slot />
+    </main>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+          const next = current === 'dark' ? 'light' : 'dark';
+          localStorage.setItem('theme', next);
+          document.documentElement.dataset.theme = next;
+        });
+      })();
+    </script>
+  </body>
+</html>

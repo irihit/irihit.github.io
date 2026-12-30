@@ -1,0 +1,74 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import PostDetails from '../components/PostDetails.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { UI_TEXT } from '../config/site';
+import { calculateReadingTimeMinutes, extractPlainTextExcerpt } from '../utils/post';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  headings: MarkdownHeading[];
+  prevPost?: CollectionEntry<'posts'>;
+  nextPost?: CollectionEntry<'posts'>;
+}
+
+const { post, headings, prevPost, nextPost } = Astro.props;
+const readingMinutes = calculateReadingTimeMinutes(post.body);
+const description = post.data.description ?? extractPlainTextExcerpt(post.body);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={description}
+  image={post.data.image}
+  bodyClass="body-post"
+  ogType="article"
+>
+  <article
+    class="post"
+    data-pagefind-body
+    data-title={post.data.title}
+    data-pagefind-index-attrs="data-title"
+  >
+    <header class="post-header">
+      <h1 class="post-title">{post.data.title}</h1>
+      <PostDetails
+        date={post.data.date}
+        author={post.data.author}
+        tags={post.data.tags}
+        readingMinutes={readingMinutes}
+      />
+    </header>
+
+    <TableOfContents headings={headings} />
+
+    <div class="post-body body">
+      <slot />
+    </div>
+  </article>
+
+  {(prevPost || nextPost) && (
+    <nav class="page-pagination pagination" aria-label="Post navigation">
+      <ul>
+        {prevPost && (
+          <li class="pagination-prev">
+            <a href={`/posts/${prevPost.id}/`} rel="prev">
+              <span>{UI_TEXT.previousPost}</span>
+              <strong>{prevPost.data.title}</strong>
+            </a>
+          </li>
+        )}
+        {nextPost && (
+          <li class="pagination-next">
+            <a href={`/posts/${nextPost.id}/`} rel="next">
+              <span>{UI_TEXT.nextPost}</span>
+              <strong>{nextPost.data.title}</strong>
+            </a>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )}
+</BaseLayout>

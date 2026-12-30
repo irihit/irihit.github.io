@@ -1,0 +1,52 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { UI_TEXT } from '../config/site';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+interface TocItem {
+  slug: string;
+  text: string;
+  children: Array<{ slug: string; text: string }>;
+}
+
+const { headings } = Astro.props;
+
+const tocItems: TocItem[] = [];
+for (const heading of headings) {
+  if (heading.depth === 2) {
+    tocItems.push({ slug: heading.slug, text: heading.text, children: [] });
+  } else if (heading.depth === 3) {
+    const parent = tocItems.at(-1);
+    if (parent) {
+      parent.children.push({ slug: heading.slug, text: heading.text });
+    } else {
+      tocItems.push({ slug: heading.slug, text: heading.text, children: [] });
+    }
+  }
+}
+---
+
+{tocItems.length > 0 && (
+  <nav class="toc" aria-label={UI_TEXT.toc}>
+    <h2>{UI_TEXT.toc}</h2>
+    <ol>
+      {tocItems.map((item) => (
+        <li>
+          <a href={`#${item.slug}`}>{item.text}</a>
+          {item.children.length > 0 && (
+            <ul>
+              {item.children.map((child) => (
+                <li>
+                  <a href={`#${child.slug}`}>{child.text}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

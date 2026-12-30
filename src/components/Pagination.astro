@@ -1,0 +1,38 @@
+---
+import { UI_TEXT } from '../config/site';
+
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  prevUrl?: string;
+  nextUrl?: string;
+}
+
+const { currentPage, lastPage, prevUrl, nextUrl } = Astro.props;
+---
+
+{lastPage > 1 && (
+  <nav class="page-pagination pagination" aria-label="Pagination">
+    <ul>
+      {prevUrl && (
+        <li class="pagination-prev">
+          <a href={prevUrl} rel="prev">
+            <strong>{UI_TEXT.previous}</strong>
+          </a>
+        </li>
+      )}
+
+      <li class="pagination-page">
+        {UI_TEXT.page} {currentPage} / {lastPage}
+      </li>
+
+      {nextUrl && (
+        <li class="pagination-next">
+          <a href={nextUrl} rel="next">
+            <strong>{UI_TEXT.next}</strong>
+          </a>
+        </li>
+      )}
+    </ul>
+  </nav>
+)}

@@ -1,0 +1,31 @@
+export const SITE = {
+  url: 'https://irihit.github.io',
+  title: '@irihit',
+  description: 'The blog written by @irihit',
+  lang: 'ja',
+  locale: 'ja_JP',
+  author: '@irihit',
+  homeWelcome: 'Hello',
+  pageSize: 10,
+  homePostCount: 3,
+} as const;
+
+export const UI_TEXT = {
+  toc: 'Table of Contents',
+  nextPost: 'Newer post →',
+  previousPost: '← Older post',
+  continueReading: 'Continue reading →',
+  archiveTitle: 'Archive',
+  archiveLinkPrefix: 'More posts can be found in ',
+  archiveLinkLabel: 'the archive',
+  back: '← Back',
+  page: 'Page',
+  next: 'Next →',
+  previous: '← Previous',
+  by: 'by',
+  readingTime: 'min read',
+  byAuthor: 'Posts by',
+  byTag: 'Tagged',
+  tags: 'Tags',
+  authors: 'Authors',
+} as const;

@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import { isPublishedDoc } from '../../utils/docs';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs', isPublishedDoc);
+
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc },
+  }));
+}
+
+interface Props {
+  doc: CollectionEntry<'docs'>;
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+---
+
+<PageLayout title={doc.data.title ?? doc.id} subtitle={doc.data.subtitle}>
+  <Content />
+</PageLayout>

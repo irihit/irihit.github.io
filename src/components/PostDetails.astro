@@ -1,0 +1,51 @@
+---
+import { UI_TEXT } from '../config/site';
+import { formatDate } from '../utils/post';
+import { slugify } from '../utils/slug';
+
+interface Props {
+  date: Date;
+  author?: string;
+  tags?: string[];
+  readingMinutes: number;
+}
+
+const { date, author, tags = [], readingMinutes } = Astro.props;
+const authorSlug = author ? slugify(author) : '';
+---
+
+<div class="post-details">
+  {author && (
+    <p>
+      {UI_TEXT.by}{' '}
+      {authorSlug ? (
+        <a data-pagefind-filter="author" href={`/author/${authorSlug}/`}>
+          {author}
+        </a>
+      ) : (
+        author
+      )}
+    </p>
+  )}
+
+  <p>
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+  </p>
+
+  <p>
+    {readingMinutes} {UI_TEXT.readingTime}
+  </p>
+
+  {tags.length > 0 && (
+    <div class="post-tags">
+      {tags.map((tag) => {
+        const tagSlug = slugify(tag);
+        return tagSlug ? (
+          <a data-pagefind-filter="tag" class="badge" href={`/archive/${tagSlug}/`}>
+            {tag}
+          </a>
+        ) : null;
+      })}
+    </div>
+  )}
+</div>
