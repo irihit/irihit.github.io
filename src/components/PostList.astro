@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PostDetails from './PostDetails.astro';
+import { UI_TEXT } from '../config/site';
+import { calculateReadingTimeMinutes, extractExcerpt } from '../utils/post';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  showExcerpt?: boolean;
+}
+
+const { posts, showExcerpt = false } = Astro.props;
+
+function renderInlineMarkdown(text: string): string {
+  const escaped = text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+
+  return escaped
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+---
+
+{showExcerpt ? (
+  <section class="postList">
+    {posts.map((post) => {
+      const url = `/posts/${post.id}/`;
+      const readingMinutes = calculateReadingTimeMinutes(post.body);
+      const excerpt = extractExcerpt(post.body);
+      return (
+        <article class="post">
+          <header class="post-header">
+            <h2 class="post-title">
+              <a href={url}>{post.data.title}</a>
+            </h2>
+            <PostDetails
+              date={post.data.date}
+              author={post.data.author}
+              tags={post.data.tags}
+              readingMinutes={readingMinutes}
+            />
+          </header>
+
+          {excerpt && (
+            <div class="post-excerpt body">
+              <p set:html={renderInlineMarkdown(excerpt)} />
+            </div>
+          )}
+
+          <a href={url} class="post-link">
+            {UI_TEXT.continueReading}
+          </a>
+        </article>
+      );
+    })}
+  </section>
+) : (
+  <ul class="postList">
+    {posts.map((post) => {
+      const url = `/posts/${post.id}/`;
+      const readingMinutes = calculateReadingTimeMinutes(post.body);
+      return (
+        <li class="post">
+          <h2 class="post-title">
+            <a href={url}>{post.data.title}</a>
+          </h2>
+          <PostDetails
+            date={post.data.date}
+            author={post.data.author}
+            tags={post.data.tags}
+            readingMinutes={readingMinutes}
+          />
+        </li>
+      );
+    })}
+  </ul>
+)}

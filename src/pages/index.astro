@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import Search from '../components/Search.astro';
+import { SITE, UI_TEXT } from '../config/site';
+import { isPublishedPost, sortPostsByDateDesc } from '../utils/post';
+
+const posts = sortPostsByDateDesc(await getCollection('posts', isPublishedPost));
+const latestPosts = posts.slice(0, SITE.homePostCount);
+---
+
+<BaseLayout title="Home" bodyClass="body-home">
+  <header class="page-header">
+    <h1 class="page-title">{SITE.homeWelcome}</h1>
+    <Search />
+  </header>
+
+  <PostList posts={latestPosts} showExcerpt={true} />
+
+  <hr />
+
+  <p>
+    {UI_TEXT.archiveLinkPrefix}
+    <a href="/archive/">{UI_TEXT.archiveLinkLabel}</a>.
+  </p>
+</BaseLayout>

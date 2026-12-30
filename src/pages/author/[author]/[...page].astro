@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import type { GetStaticPathsOptions, Page } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { SITE, UI_TEXT } from '../../../config/site';
+import { collectUniqueAuthors, isPublishedPost, sortPostsByDateDesc } from '../../../utils/post';
+import { slugify } from '../../../utils/slug';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = sortPostsByDateDesc(await getCollection('posts', isPublishedPost));
+  const authors = collectUniqueAuthors(posts);
+
+  return authors.flatMap((author) => {
+    const authorPosts = posts.filter((post) => slugify(post.data.author) === author.slug);
+
+    return paginate(authorPosts, {
+      params: { author: author.slug },
+      props: { authorName: author.name },
+      pageSize: SITE.pageSize,
+    });
+  });
+}
+
+interface Props {
+  page: Page<CollectionEntry<'posts'>>;
+  authorName: string;
+}
+
+const { page, authorName } = Astro.props;
+const title = `${UI_TEXT.byAuthor} ${authorName}`;
+---
+
+<BaseLayout title={title} bodyClass="body-tag">
+  <header class="page-header">
+    <p><a href="/archive/">{UI_TEXT.back}</a></p>
+    <h1 class="page-title">{title}</h1>
+  </header>
+
+  <PostList posts={page.data} />
+  <Pagination
+    currentPage={page.currentPage}
+    lastPage={page.lastPage}
+    prevUrl={page.url.prev}
+    nextUrl={page.url.next}
+  />
+</BaseLayout>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://irihit.github.io/sitemap-index.xml

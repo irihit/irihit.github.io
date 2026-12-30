@@ -1,0 +1,33 @@
+<div id="search" class="search"></div>
+
+<script is:inline>
+  (() => {
+    const container = document.getElementById('search');
+    if (!container) return;
+
+    fetch('/pagefind/pagefind-ui.js', { method: 'HEAD' })
+      .then((res) => {
+        if (!res.ok) return;
+
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '/pagefind/pagefind-ui.css';
+        document.head.appendChild(css);
+
+        const script = document.createElement('script');
+        script.src = '/pagefind/pagefind-ui.js';
+        script.onload = () => {
+          if (typeof window.PagefindUI === 'function') {
+            new window.PagefindUI({
+              element: '#search',
+              showSubResults: true,
+            });
+          }
+        };
+        document.head.appendChild(script);
+      })
+      .catch(() => {
+        // Pagefind assets are generated at build time; skip silently in dev mode.
+      });
+  })();
+</script>

@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import type { GetStaticPathsOptions, Page } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import Pagination from '../../components/Pagination.astro';
+import Search from '../../components/Search.astro';
+import { SITE, UI_TEXT } from '../../config/site';
+import {
+  collectUniqueAuthors,
+  collectUniqueTags,
+  isPublishedPost,
+  sortPostsByDateDesc,
+} from '../../utils/post';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = sortPostsByDateDesc(await getCollection('posts', isPublishedPost));
+  const tags = collectUniqueTags(posts);
+  const authors = collectUniqueAuthors(posts);
+
+  return paginate(posts, {
+    pageSize: SITE.pageSize,
+    props: { tags, authors },
+  });
+}
+
+interface Props {
+  page: Page<CollectionEntry<'posts'>>;
+  tags: Array<{ name: string; slug: string; count: number }>;
+  authors: Array<{ name: string; slug: string; count: number }>;
+}
+
+const { page, tags, authors } = Astro.props;
+---
+
+<BaseLayout title={UI_TEXT.archiveTitle} bodyClass="body-tag">
+  <header class="page-header">
+    <h1 class="page-title">{UI_TEXT.archiveTitle}</h1>
+
+    <p class="page-rss">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <circle cx="3" cy="13" r="2" fill="currentColor" />
+        <path
+          d="M14 13C14 6.925 9.075 2 3 2M9 13a6 6 0 0 0-6-6"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      RSS: <a href="/feed.xml">RSS</a>, <a href="/feed.json">JSON</a>
+    </p>
+
+    {page.currentPage === 1 && <Search />}
+  </header>
+
+  {page.currentPage === 1 && authors.length > 1 && (
+    <nav class="page-navigation" aria-label={UI_TEXT.authors}>
+      <h2>{UI_TEXT.authors}:</h2>
+      <ul>
+        {authors.map((author) => (
+          <li>
+            <a href={`/author/${author.slug}/`} class="badge">
+              {author.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  {page.currentPage === 1 && tags.length > 0 && (
+    <nav class="page-navigation" aria-label={UI_TEXT.tags}>
+      <h2>{UI_TEXT.tags}:</h2>
+      <ul>
+        {tags.map((tag) => (
+          <li>
+            <a href={`/archive/${tag.slug}/`} class="badge">
+              {tag.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  <PostList posts={page.data} />
+  <Pagination
+    currentPage={page.currentPage}
+    lastPage={page.lastPage}
+    prevUrl={page.url.prev}
+    nextUrl={page.url.next}
+  />
+</BaseLayout>
